@@ -1,6 +1,5 @@
 package com.riramzy.pillfllow.receiver
 
-import android.annotation.SuppressLint
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -22,7 +21,6 @@ import org.koin.java.KoinJavaComponent.inject
 class DoseReminderReceiver: BroadcastReceiver() {
     private val medicationDao: MedicationDao by inject(MedicationDao::class.java)
 
-    @SuppressLint("FullScreenIntentPolicy")
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != "com.riramzy.pillfllow.DOSE_REMINDER") return
         val pendingResult = goAsync()
@@ -37,7 +35,6 @@ class DoseReminderReceiver: BroadcastReceiver() {
                 if (dose == null || dose.isTaken) return@launch
 
                 val isAdvance = stageName == DoseReminderStage.ADVANCE_30MIN.name
-                val isDueNow = stageName == DoseReminderStage.DUE_NOW.name
 
                 if (!isAdvance) {
                     val powerManager = context.getSystemService(Context.POWER_SERVICE) as PowerManager
@@ -124,10 +121,6 @@ class DoseReminderReceiver: BroadcastReceiver() {
 
                     builder.addAction(0, "Take Now", takePendingIntent)
                     builder.addAction(0, "Snooze 15m", snoozePendingIntent)
-                }
-
-                if (isDueNow) {
-                    builder.setFullScreenIntent(pendingIntent, true)
                 }
 
                 notificationManager.notify(doseId.hashCode(), builder.build())

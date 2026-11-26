@@ -35,3 +35,15 @@ actual fun copyToClipboard(text: String) {
 
 actual fun getDeviceCountryCode(): String =
     NSLocale.currentLocale.countryCode ?: "US"
+
+actual fun openUrl(url: String) {
+    val nsUrl = NSURL.URLWithString(url) ?: return
+    UIApplication.sharedApplication.openURL(nsUrl, emptyMap<Any?, Any?>(), null)
+}
+
+actual fun canScheduleExactAlarms(): Boolean {
+    return true
+}
+
+actual fun openExactAlarmSettings() {
+}
