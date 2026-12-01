@@ -1,6 +1,7 @@
 package com.riramzy.pillfllow.di
 
 import com.riramzy.pillfllow.domain.usecase.auth.CompleteSocialProfileUseCase
+import com.riramzy.pillfllow.domain.usecase.auth.DeleteAccountUseCase
 import com.riramzy.pillfllow.domain.usecase.auth.GetIncompleteAuthSessionUseCase
 import com.riramzy.pillfllow.domain.usecase.auth.LogoutUseCase
 import com.riramzy.pillfllow.domain.usecase.auth.ObserveCurrentUserUseCase
@@ -41,6 +42,7 @@ val useCaseModule: Module = module {
     factory { CompleteSocialProfileUseCase(authRepo = get(), sessionManager = get()) }
     factory { ResolveStartDestinationUseCase(observeCurrentUserUseCase = get(), sessionManager = get(), authRepo = get()) }
     factory { GetIncompleteAuthSessionUseCase(authRepo = get()) }
+    factory { DeleteAccountUseCase(authRepo = get(), sessionManager = get(), database = get(), platformNotifier = get()) }
 
     factory { GetCaregiverPatientsUseCase(pairingRepo = get(), userRepo = get(), medicationRepo = get()) }
     factory { InitiatePairingUseCase(pairingRepo = get(), userRepo = get()) }
