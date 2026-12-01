@@ -50,7 +50,11 @@ object ErrorMapper {
             message.contains("SOCIAL_SESSION_EXPIRED") ||
                     message.contains("TOKEN_EXPIRED") ||
                     message.contains("INVALID_IDP_RESPONSE") ->
-                "Your sign-in session expired. Please sign in again."
+                        "Your sign-in session expired. Please sign in again."
+
+            message.contains("17014") || 
+                    message.contains("REQUIRES_RECENT_LOGIN") ->
+                        "For security, please verify your sign-in again before deleting your account."
 
             else -> "Authentication failed. Please check your credentials and try again."
         }

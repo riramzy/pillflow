@@ -44,6 +44,10 @@ interface AuthRepo {
     suspend fun hasIncompleteAuthSession(): Boolean
 
     suspend fun getIncompleteAuthSession(): SocialSignInOutcome.NeedsProfileCompletion?
+
+    fun isPasswordAccount(): Boolean
+
+    suspend fun deleteAccount(password: String? = null): Result<Unit>
 }
 
 sealed interface SocialSignInOutcome {
