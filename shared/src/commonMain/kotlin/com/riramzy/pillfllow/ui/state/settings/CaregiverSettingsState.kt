@@ -18,6 +18,8 @@ data class CaregiverSettingsState(
     val activePatients: List<PairedPatientUiModel> = emptyList(),
     val isLinking: Boolean = false,
     val isLoading: Boolean = true,
+    val isDeletingAccount: Boolean = false,
+    val requiresPasswordToDelete: Boolean = false,
     val errorMessage: String? = null,
     val successMessage: String? = null
 )
@@ -38,4 +40,5 @@ sealed interface CaregiverSettingsAction {
     data object DismissError: CaregiverSettingsAction
     data object DismissSuccess: CaregiverSettingsAction
     data class SignOut(val onSignedOut: () -> Unit = {}): CaregiverSettingsAction
+    data class DeleteAccount(val password: String? = null, val onDeleted: () -> Unit = {}): CaregiverSettingsAction
 }

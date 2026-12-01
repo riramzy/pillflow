@@ -68,7 +68,8 @@ val viewModelModule: Module = module {
             logoutUseCase = get(),
             getPhysicsSensitivityUseCase = get(),
             setPhysicsSensitivityUseCase = get(),
-            unlinkPatientUseCase = get()
+            unlinkPatientUseCase = get(),
+            deleteAccountUseCase = get()
         )
     }
 
@@ -108,7 +109,8 @@ val viewModelModule: Module = module {
             confirmPairingUseCase = get(),
             unlinkPatientUseCase = get(),
             updateUserProfileUseCase = get(),
-            logoutUseCase = get()
+            logoutUseCase = get(),
+            deleteAccountUseCase = get()
         )
     }
 

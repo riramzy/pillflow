@@ -2,6 +2,7 @@ package com.riramzy.pillfllow.ui.viewmodel.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.riramzy.pillfllow.domain.usecase.auth.DeleteAccountUseCase
 import com.riramzy.pillfllow.domain.usecase.auth.LogoutUseCase
 import com.riramzy.pillfllow.domain.usecase.auth.ObserveCurrentUserUseCase
 import com.riramzy.pillfllow.domain.usecase.caregiver.ConfirmPairingUseCase
@@ -32,7 +33,8 @@ class CaregiverSettingsViewModel(
     private val confirmPairingUseCase: ConfirmPairingUseCase,
     private val unlinkPatientUseCase: UnlinkPatientUseCase,
     private val updateUserProfileUseCase: UpdateUserProfileUseCase,
-    private val logoutUseCase: LogoutUseCase
+    private val logoutUseCase: LogoutUseCase,
+    private val deleteAccountUseCase: DeleteAccountUseCase
 ): ViewModel() {
     private val _state = MutableStateFlow(CaregiverSettingsState())
     val state: StateFlow<CaregiverSettingsState> = _state.asStateFlow()
@@ -52,7 +54,8 @@ class CaregiverSettingsViewModel(
                         user = user,
                         userName = "${user.firstName} ${user.lastName}".trim(),
                         userEmail = user.email,
-                        avatarRes = avatarRes
+                        avatarRes = avatarRes,
+                        requiresPasswordToDelete = deleteAccountUseCase.isPasswordAccount()
                     )
                 }
 
@@ -203,6 +206,33 @@ class CaregiverSettingsViewModel(
         }
     }
 
+    private fun onDeleteAccount(password: String? = null, onDeleted: () -> Unit = {}) {
+        viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    isDeletingAccount = true,
+                    errorMessage = null
+                )
+            }
+
+            when(val result = deleteAccountUseCase(password)) {
+                is Result.Success -> {
+                    _state.update { it.copy(isDeletingAccount = false) }
+                    onDeleted()
+                }
+                is Result.Error -> {
+                    _state.update {
+                        it.copy(
+                            isDeletingAccount = false,
+                            errorMessage = result.message ?: "Failed to delete account. Please try again."
+                        )
+                    }
+                }
+                else -> Unit
+            }
+        }
+    }
+
     fun onAction(action: CaregiverSettingsAction) {
         when (action) {
             is CaregiverSettingsAction.InputCodeChanged -> onInputCodeChanged(action.code)
@@ -215,6 +245,7 @@ class CaregiverSettingsViewModel(
             is CaregiverSettingsAction.DismissError -> onErrorDismissed()
             is CaregiverSettingsAction.DismissSuccess -> onSuccessDismissed()
             is CaregiverSettingsAction.SignOut -> onSignOut(action.onSignedOut)
+            is CaregiverSettingsAction.DeleteAccount -> onDeleteAccount(action.password, action.onDeleted)
         }
     }
 }

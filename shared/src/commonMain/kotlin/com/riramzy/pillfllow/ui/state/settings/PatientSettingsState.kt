@@ -21,6 +21,8 @@ data class PatientSettingsState(
     val pendingSensitivity: PhysicsSensitivity? = null,
     val isLoading: Boolean = true,
     val isRegenerating: Boolean = false,
+    val isDeletingAccount: Boolean = false,
+    val requiresPasswordToDelete: Boolean = false,
     val successMessage: String? = null,
     val errorMessage: String? = null
 )
@@ -37,6 +39,7 @@ sealed interface PatientSettingsAction {
         val avatarRes: String
     ): PatientSettingsAction
     data class SignOut(val onSignedOut: () -> Unit = {}): PatientSettingsAction
+    data class DeleteAccount(val password: String? = null, val onDeleted: () -> Unit = {}): PatientSettingsAction
     data object UnlinkCaregiver : PatientSettingsAction
     data object DismissSuccess: PatientSettingsAction
     data object DismissError: PatientSettingsAction

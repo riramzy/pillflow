@@ -2,6 +2,7 @@ package com.riramzy.pillfllow.ui.viewmodel.settings
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.riramzy.pillfllow.domain.usecase.auth.DeleteAccountUseCase
 import com.riramzy.pillfllow.domain.usecase.auth.LogoutUseCase
 import com.riramzy.pillfllow.domain.usecase.auth.ObserveCurrentUserUseCase
 import com.riramzy.pillfllow.domain.usecase.caregiver.UnlinkPatientUseCase
@@ -35,7 +36,8 @@ class PatientSettingsViewModel(
     private val getPhysicsSensitivityUseCase: GetPhysicsSensitivityUseCase,
     private val setPhysicsSensitivityUseCase: SetPhysicsSensitivityUseCase,
     private val logoutUseCase: LogoutUseCase,
-    private val unlinkPatientUseCase: UnlinkPatientUseCase
+    private val unlinkPatientUseCase: UnlinkPatientUseCase,
+    private val deleteAccountUseCase: DeleteAccountUseCase
 ): ViewModel() {
     private val _state = MutableStateFlow(PatientSettingsState())
     val state: StateFlow<PatientSettingsState> = _state.asStateFlow()
@@ -67,7 +69,8 @@ class PatientSettingsViewModel(
                             user = user,
                             userName = "${user.firstName} ${user.lastName}".trim(),
                             userEmail = user.email,
-                            avatarRes = avatarRes
+                            avatarRes = avatarRes,
+                            requiresPasswordToDelete = deleteAccountUseCase.isPasswordAccount()
                         )
                     }
 
@@ -197,6 +200,33 @@ class PatientSettingsViewModel(
         _state.update { it.copy(pendingSensitivity = null) }
     }
 
+    private fun onDeleteAccount(password: String? = null, onDeleted: () -> Unit = {}) {
+        viewModelScope.launch {
+            _state.update {
+                it.copy(
+                    isDeletingAccount = true,
+                    errorMessage = null
+                )
+            }
+
+            when(val result = deleteAccountUseCase(password)) {
+                is Result.Success -> {
+                    _state.update { it.copy(isDeletingAccount = false) }
+                    onDeleted()
+                }
+                is Result.Error -> {
+                    _state.update {
+                        it.copy(
+                            isDeletingAccount = false,
+                            errorMessage = result.message ?: "Failed to delete account. Please try again."
+                        )
+                    }
+                }
+                else -> Unit
+            }
+        }
+    }
+
     fun onAction(action: PatientSettingsAction) {
         when (action) {
             is PatientSettingsAction.RegenerateCode -> onRegenerateCode()
@@ -205,6 +235,7 @@ class PatientSettingsViewModel(
             is PatientSettingsAction.DismissSensitivityDialog -> onDismissSensitivityDialog()
             is PatientSettingsAction.UpdateProfile -> onUpdateProfile(action.firstName, action.lastName, action.email, action.avatarRes)
             is PatientSettingsAction.SignOut -> onSignOut(action.onSignedOut)
+            is PatientSettingsAction.DeleteAccount -> onDeleteAccount(action.password, action.onDeleted)
             is PatientSettingsAction.UnlinkCaregiver -> onUnlinkCaregiver()
             is PatientSettingsAction.DismissSuccess -> onSuccessDismissed()
             is PatientSettingsAction.DismissError -> onErrorDismissed()
