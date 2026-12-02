@@ -29,9 +29,9 @@ import com.riramzy.pillfllow.utils.physics.PhysicsSensitivity
 
 @Composable
 fun PillFlowPhysicsSensitivityCard(
+    modifier: Modifier = Modifier,
     selectedSensitivity: PhysicsSensitivity = PhysicsSensitivity.NORMAL,
     onSensitivitySelected: (PhysicsSensitivity) -> Unit = {},
-    modifier: Modifier = Modifier
 ) {
     Card(
         modifier = modifier
@@ -82,9 +82,9 @@ fun PillFlowPhysicsSensitivityCard(
 
 @Composable
 fun PhysicsSensitivitySelector(
+    modifier: Modifier = Modifier,
     selectedSensitivity: PhysicsSensitivity = PhysicsSensitivity.NORMAL,
     onSensitivitySelected: (PhysicsSensitivity) -> Unit = {},
-    modifier: Modifier = Modifier
 ) {
     Column(
         modifier = modifier

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
@@ -29,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.riramzy.pillfllow.ui.components.custom.PillFlowButton
 import com.riramzy.pillfllow.ui.theme.PillFlowTheme
-import com.riramzy.pillfllow.utils.medication.IndicatorColor
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.vectorResource
@@ -39,12 +39,13 @@ import pillfllow.shared.generated.resources.edit
 
 @Composable
 fun PillFlowUserProfileCard(
+    modifier: Modifier = Modifier,
     userName: String = "Ramzy Habel",
     userEmail: String = "ramzyhabel@pillflow.com",
     avatar: DrawableResource = Res.drawable.avatar1,
     onEditClick: () -> Unit = {},
     onSignOutClick: () -> Unit = {},
-    modifier: Modifier = Modifier
+    onDeleteAccountClick: () -> Unit = {}
 ) {
     Card(
         modifier = modifier
@@ -127,14 +128,34 @@ fun PillFlowUserProfileCard(
                 }
             }
 
-            PillFlowButton(
+            Row(
                 modifier = Modifier
-                    .fillMaxWidth(),
-                text = "Sign Out",
-                onClick = { onSignOutClick() },
-                customColor = IndicatorColor.RED_CONTAINER.color,
-                customTextColor = IndicatorColor.RED.color
-            )
+                    .fillMaxWidth()
+                    .wrapContentHeight(),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                PillFlowButton(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(56.dp),
+                    text = "Sign Out",
+                    onClick = { onSignOutClick() },
+                    customColor = MaterialTheme.colorScheme.secondaryContainer,
+                    customTextColor = MaterialTheme.colorScheme.onSecondaryContainer
+                )
+
+                PillFlowButton(
+                    modifier = Modifier
+                        .weight(1f)
+                        .heightIn(56.dp),
+                    text = "Delete Account",
+                    onClick = { onDeleteAccountClick() },
+                    customColor = MaterialTheme.colorScheme.errorContainer,
+                    customTextColor = MaterialTheme.colorScheme.onErrorContainer
+                )
+            }
+
         }
     }
 }

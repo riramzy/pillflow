@@ -1,14 +1,22 @@
 package com.riramzy.pillfllow.ui.screens.settings
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FabPosition
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -24,7 +32,10 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -34,6 +45,9 @@ import com.riramzy.pillfllow.data.local.entity.UserEntity
 import com.riramzy.pillfllow.domain.repo.NotificationsRepo
 import com.riramzy.pillfllow.ui.components.custom.PillFlowBottomNavBar
 import com.riramzy.pillfllow.ui.components.custom.PillFlowButton
+import com.riramzy.pillfllow.ui.components.custom.PillFlowCustomAlertDialog
+import com.riramzy.pillfllow.ui.components.custom.PillFlowInputField
+import com.riramzy.pillfllow.ui.components.custom.PillFlowLegalAndAccountCard
 import com.riramzy.pillfllow.ui.components.custom.PillFlowLoadingCard
 import com.riramzy.pillfllow.ui.components.custom.PillFlowScreenHeaderCard
 import com.riramzy.pillfllow.ui.components.custom.PillFlowSnackbar
@@ -104,18 +118,10 @@ fun PatientSettingsScreenContent(
     var showSignOutDialog by remember { mutableStateOf(false) }
 
     if (showSignOutDialog) {
-        AlertDialog(
+        PillFlowCustomAlertDialog(
             onDismissRequest = { showSignOutDialog = false },
-            title = {
-                Text(
-                    text = "Sign Out",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            },
-            text = {
+            title = "Sign Out",
+            body = {
                 Text(
                     text = "Are you sure you want to sign out of your account?",
                     style = MaterialTheme.typography.bodySmall,
@@ -175,18 +181,10 @@ fun PatientSettingsScreenContent(
     var showUnlinkDialog by remember { mutableStateOf(false) }
 
     if (showUnlinkDialog) {
-        AlertDialog(
+        PillFlowCustomAlertDialog(
             onDismissRequest = { showUnlinkDialog = false },
-            title = {
-                Text(
-                    text = "Unlink Caregiver",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
-                    color = MaterialTheme.colorScheme.primary
-                )
-            },
-            text = {
+            title = "Unlink Caregiver",
+            body = {
                 Text(
                     text = "Are you sure you want to unlink ${state.connectedCaregiverName}?",
                     style = MaterialTheme.typography.bodySmall,
@@ -216,23 +214,96 @@ fun PatientSettingsScreenContent(
         )
     }
 
-    if (state.pendingSensitivity != null) {
-        AlertDialog(
-            onDismissRequest = { onAction(PatientSettingsAction.DismissSensitivityDialog) },
-            title = {
-                Text(
-                    text = "Change Dish Sensitivity",
-                    style = MaterialTheme.typography.bodyMedium,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 20.sp,
-                    color = MaterialTheme.colorScheme.primary
+    var showDeleteAccountDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteAccountDialog) {
+        var passwordVisible by remember { mutableStateOf(false) }
+        var deletePassword by remember { mutableStateOf("") }
+
+        PillFlowCustomAlertDialog(
+            onDismissRequest = {
+                if (!state.isDeletingAccount) {
+                    showDeleteAccountDialog = false
+                    deletePassword = ""
+                }
+            },
+            title = "Delete Account",
+            body = {
+                Column(verticalArrangement = Arrangement.spacedBy(15.dp)) {
+                    Text(
+                        text = "Are you sure you want to delete your account permanently?",
+                        style = MaterialTheme.typography.bodySmall,
+                        fontSize = 16.sp,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+
+                    if (state.requiresPasswordToDelete) {
+                        PillFlowInputField(
+                            label = "Enter your password to confirm",
+                            placeholder = "Enter your password",
+                            value = deletePassword,
+                            onValueChange = { deletePassword = it },
+                            keyboardOptions = KeyboardOptions(
+                                keyboardType = KeyboardType.Password,
+                                imeAction = ImeAction.Done
+                            ),
+                            visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                            trailingIcon = {
+                                Icon(
+                                    imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                                    contentDescription = "Visibility Toggle",
+                                    modifier = Modifier
+                                        .size(20.dp)
+                                        .clickable { passwordVisible = !passwordVisible }
+                                )
+                            },
+                            modifier = Modifier.fillMaxWidth()
+                        )
+                    }
+                }
+
+            },
+            confirmButton = {
+                PillFlowButton(
+                    text = if (state.isDeletingAccount) "Deleting..." else "Delete",
+                    isEnabled = !state.isDeletingAccount && (!state.requiresPasswordToDelete || deletePassword.isNotBlank()),
+                    customColor = MaterialTheme.colorScheme.error,
+                    customTextColor = MaterialTheme.colorScheme.onError,
+                    onClick = {
+                        onAction(
+                            PatientSettingsAction.DeleteAccount(
+                                password = deletePassword.takeIf { state.requiresPasswordToDelete },
+                                onDeleted = onSignOutSuccess
+                            )
+                        )
+                    }
                 )
             },
-            text = {
+            dismissButton = {
+                PillFlowButton(
+                    text = "Cancel",
+                    isEnabled = !state.isDeletingAccount,
+                    customColor = MaterialTheme.colorScheme.surface,
+                    customTextColor = MaterialTheme.colorScheme.onSurface,
+                    onClick = {
+                        showDeleteAccountDialog = false
+                        deletePassword = ""
+                    }
+                )
+            }
+        )
+    }
+
+    if (state.pendingSensitivity != null) {
+        PillFlowCustomAlertDialog(
+            onDismissRequest = { onAction(PatientSettingsAction.DismissSensitivityDialog) },
+            title = "Change Dish Sensitivity",
+            body = {
                 Text(
                     text = "Are you sure you want to change the dish physics sensitivity to ${state.pendingSensitivity.label}?",
                     style = MaterialTheme.typography.bodySmall,
-                    fontSize = 16.sp
+                    fontSize = 16.sp,
+                    color = MaterialTheme.colorScheme.onSurface
                 )
             },
             confirmButton = {
@@ -328,6 +399,7 @@ fun PatientSettingsScreenContent(
                         avatar = state.avatarRes,
                         onEditClick = { showUpdateProfileSheet = true },
                         onSignOutClick = { showSignOutDialog = true },
+                        onDeleteAccountClick = { showDeleteAccountDialog = true },
                         modifier = Modifier.padding(horizontal = 15.dp)
                     )
                 }
@@ -367,6 +439,12 @@ fun PatientSettingsScreenContent(
                     PillFlowPhysicsSensitivityCard(
                         selectedSensitivity = state.physicsSensitivity,
                         onSensitivitySelected = { onAction(PatientSettingsAction.RequestChangeSensitivity(it)) },
+                        modifier = Modifier.padding(horizontal = 15.dp)
+                    )
+                }
+
+                item {
+                    PillFlowLegalAndAccountCard(
                         modifier = Modifier.padding(horizontal = 15.dp)
                     )
                 }
