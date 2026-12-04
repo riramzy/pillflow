@@ -708,6 +708,7 @@ object DoseComplianceEvaluator {
                 dosage = dose.dosage,
                 timeFormatted = formatTime(dose.scheduledTime),
                 color = PillColorMapper.fromRaw(dose.colorHex),
+                shape = PillShapeMapper.fromRaw(dose.shape),
                 status = evalDose.status,
                 badgeText = evalDose.badgeText,
                 scheduledTime = dose.scheduledTime
@@ -723,6 +724,7 @@ object DoseComplianceEvaluator {
                     dosage = dose.dosage,
                     timeFormatted = formatTime(dose.scheduledTime),
                     color = PillColorMapper.fromRaw(dose.colorHex),
+                    shape = PillShapeMapper.fromRaw(dose.shape),
                     status = ComplianceStatus.SKIPPED,
                     badgeText = if (!dose.skipReason.isNullOrBlank()) "Skipped: ${dose.skipReason}" else "Skipped",
                     scheduledTime = dose.scheduledTime

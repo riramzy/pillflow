@@ -53,6 +53,7 @@ data class ScheduledDoseUiModel(
     val dosage: String,
     val timeFormatted: String,
     val color: PillColor,
+    val shape: PillShape,
     val status: ComplianceStatus,
     val badgeText: String,
     val scheduledTime: Long

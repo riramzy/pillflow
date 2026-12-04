@@ -21,6 +21,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.AndroidUiModes.UI_MODE_NIGHT_YES
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -99,55 +100,68 @@ fun PillFlowComplianceCard(
         ),
         shape = RoundedCornerShape(25.dp)
     ) {
-        Row(
+        Column(
             modifier = Modifier
                 .fillMaxWidth()
                 .padding(15.dp),
-            verticalAlignment = Alignment.Top,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+            horizontalAlignment = Alignment.Start,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
         ) {
-            Box(
-                modifier = Modifier
-                    .size(24.dp)
-                    .background(
-                        color = backgroundColor,
-                        shape = CircleShape
-                    ),
-                contentAlignment = Alignment.Center
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
             ) {
-                Icon(
-                    imageVector = vectorResource(icon),
-                    contentDescription = "null",
-                    modifier = Modifier.size(10.dp),
-                    tint = color
-                )
-            }
+                Box(
+                    modifier = Modifier
+                        .size(24.dp)
+                        .background(
+                            color = backgroundColor,
+                            shape = CircleShape
+                        ),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(
+                        imageVector = vectorResource(icon),
+                        contentDescription = "null",
+                        modifier = Modifier.size(10.dp),
+                        tint = color
+                    )
+                }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                horizontalAlignment = Alignment.Start,
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
                 Text(
                     text = title,
                     style = MaterialTheme.typography.bodySmall,
                     fontSize = 14.sp,
                     fontWeight = FontWeight.SemiBold
                 )
+            }
 
+
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                ),
+                shape = RoundedCornerShape(25.dp)
+            ) {
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     fontSize = 10.sp,
-                    fontWeight = FontWeight.Normal
-                )
-
-                PillFlowStatusCard(
-                    status = status,
-                    customText = badgeText
+                    fontWeight = FontWeight.Normal,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
                 )
             }
+
+
+            PillFlowStatusCard(
+                status = status,
+                customText = badgeText,
+                modifier = Modifier.fillMaxWidth()
+            )
         }
     }
 }

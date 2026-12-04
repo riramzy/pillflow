@@ -421,6 +421,7 @@ fun PatientDashboardScreenContent(
                                             dose = scheduledDose.dosage,
                                             time = scheduledDose.timeFormatted,
                                             color = scheduledDose.color,
+                                            shape = scheduledDose.shape,
                                             status = scheduledDose.status,
                                             badgeText = scheduledDose.badgeText,
                                         )
@@ -499,6 +500,7 @@ fun PatientDashboardScreenPreview() {
                         dosage = "500mg",
                         timeFormatted = "8:00 PM",
                         color = PillColor.CORAL_RED,
+                        shape = PillShape.CAPSULE,
                         status = ComplianceStatus.LATE,
                         badgeText = "2 Doses Left",
                         scheduledTime = 0L
@@ -509,6 +511,7 @@ fun PatientDashboardScreenPreview() {
                         dosage = "500mg",
                         timeFormatted = "8:00 PM",
                         color = PillColor.SKY_BLUE,
+                        shape = PillShape.CAPSULE,
                         status = ComplianceStatus.LATE,
                         badgeText = "2 Doses Left",
                         scheduledTime = 0L
@@ -559,6 +562,7 @@ fun PatientDashboardScreenPreviewDark() {
                         dosage = "500mg",
                         timeFormatted = "8:00 PM",
                         color = PillColor.CORAL_RED,
+                        shape = PillShape.CAPSULE,
                         status = ComplianceStatus.LATE,
                         badgeText = "2 Doses Left",
                         scheduledTime = 0L
@@ -569,6 +573,7 @@ fun PatientDashboardScreenPreviewDark() {
                         dosage = "500mg",
                         timeFormatted = "8:00 PM",
                         color = PillColor.SKY_BLUE,
+                        shape = PillShape.CAPSULE,
                         status = ComplianceStatus.LATE,
                         badgeText = "2 Doses Left",
                         scheduledTime = 0L
