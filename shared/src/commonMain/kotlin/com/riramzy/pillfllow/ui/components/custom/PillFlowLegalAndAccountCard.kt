@@ -26,6 +26,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.LifecycleResumeEffect
+import com.riramzy.pillfllow.getPlatform
 import com.riramzy.pillfllow.ui.theme.PillFlowTheme
 import com.riramzy.pillfllow.utils.platform.canScheduleExactAlarms
 import com.riramzy.pillfllow.utils.platform.openExactAlarmSettings
@@ -41,6 +42,10 @@ fun PillFlowLegalAndAccountCard(
         mutableStateOf(
             runCatching { canScheduleExactAlarms() }.getOrDefault(false)
         )
+    }
+
+    val isAndroid = remember {
+        runCatching { getPlatform().name.startsWith("Android", ignoreCase = true) }.getOrDefault(true)
     }
 
     LifecycleResumeEffect(Unit) {
@@ -85,49 +90,51 @@ fun PillFlowLegalAndAccountCard(
                 )
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Card(
+            if (isAndroid) {
+                Column(
                     modifier = Modifier
-                        .fillMaxWidth()
-                        .wrapContentHeight(),
-                    shape = RoundedCornerShape(25.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer
-                    )
+                        .fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
-                    Row(
+                    Card(
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 6.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
+                            .wrapContentHeight(),
+                        shape = RoundedCornerShape(25.dp),
+                        colors = CardDefaults.cardColors(
+                            containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onSecondaryContainer
+                        )
                     ) {
-                        Text(
-                            text = "Enable Exact Reminders",
-                            fontSize = 14.sp,
-                            fontWeight = FontWeight.Medium,
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(start = 6.dp)
-                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 6.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Text(
+                                text = "Enable Exact Reminders",
+                                fontSize = 14.sp,
+                                fontWeight = FontWeight.Medium,
+                                style = MaterialTheme.typography.bodySmall,
+                                modifier = Modifier.padding(start = 6.dp)
+                            )
 
-                        Switch(
-                            checked = exactAlarmsEnabled,
-                            onCheckedChange = { openExactAlarmSettings() },
-                        )
+                            Switch(
+                                checked = exactAlarmsEnabled,
+                                onCheckedChange = { openExactAlarmSettings() },
+                            )
+                        }
                     }
-                }
 
-                Text(
-                    text = "Enabling this will allow dose reminders to arrive right on time.",
-                    fontSize = 10.sp,
-                    style = MaterialTheme.typography.bodySmall,
-                    modifier = Modifier.padding(start = 4.dp)
-                )
+                    Text(
+                        text = "Enabling this will allow dose reminders to arrive right on time.",
+                        fontSize = 10.sp,
+                        style = MaterialTheme.typography.bodySmall,
+                        modifier = Modifier.padding(start = 4.dp)
+                    )
+                }
             }
 
             PillFlowButton(
