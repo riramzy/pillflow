@@ -31,7 +31,7 @@ import com.riramzy.pillfllow.utils.platform.canScheduleExactAlarms
 import com.riramzy.pillfllow.utils.platform.openExactAlarmSettings
 import com.riramzy.pillfllow.utils.platform.openUrl
 
-private const val PRIVACY_POLICY_URL = "https://example.com/privacy"
+private const val PRIVACY_POLICY_URL = "https://riramzy.github.io/pillflow-legal/privacy.html"
 
 @Composable
 fun PillFlowLegalAndAccountCard(

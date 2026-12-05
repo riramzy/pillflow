@@ -23,6 +23,7 @@ node_modules/
 # Keystores & Signing
 *.jks
 *.keystore
+keystore.properties
 # Internal Agent & IDE assistant configs
 .agents/
 .gemini/
